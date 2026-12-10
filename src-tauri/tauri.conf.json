@@ -17,6 +17,7 @@
       "globalShortcut": { "all": true }
     },
     "bundle": {
+      "identifier": "com.arcveil.executor",
       "icon": []
     },
     "windows": [
