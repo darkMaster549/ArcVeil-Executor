@@ -16,6 +16,9 @@
       "window": { "all": true },
       "globalShortcut": { "all": true }
     },
+    "bundle": {
+      "icon": []
+    },
     "windows": [
       {
         "title": "ArcVeil",
