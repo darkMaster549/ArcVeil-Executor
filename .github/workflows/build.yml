@@ -29,11 +29,12 @@ jobs:
           cp main.js dist/
         shell: bash
 
-      - name: Make Fake Icon
+      - name: Make Real Icon
         run: |
           mkdir -p src-tauri/icons
-          echo "a" > src-tauri/icons/icon.ico
-          echo "a" > src-tauri/icons/icon.png
+          # This creates a valid 1x1 transparent .ico file
+          echo "AAABAAEAAQEAAAEAIAAwAAAAFgAAACgAAAABAAAAAgAAAAEAIAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAD///8AAAAAAA==" | base64 -d > src-tauri/icons/icon.ico
+          echo "AAABAAEAAQEAAAEAIAAwAAAAFgAAACgAAAABAAAAAgAAAAEAIAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAD///8AAAAAAA==" | base64 -d > src-tauri/icons/icon.png
         shell: bash
 
       - name: Install dependencies
