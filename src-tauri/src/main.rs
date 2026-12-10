@@ -1,7 +1,7 @@
 use libloading::{Library, Symbol};
 use once_cell::sync::OnceCell;
 use std::ffi::{c_char, CString};
-use tauri::{Manager, GlobalShortcutManager, State, Window};
+use tauri::{Manager, GlobalShortcutManager};
 use serde::Deserialize;
 
 static D: OnceCell<Library> = OnceCell::new();
@@ -43,14 +43,15 @@ fn main() {
                 .unwrap();
             Ok(())
         })
-        // bypass the broken macro by listening to the raw IPC events
         .on_page_load(|window, _| {
-            let w = window.clone();
-            w.listen("tauri://ipc", move |event| {
+            let w1 = window.clone();
+            let w2 = window.clone();
+            w1.listen("tauri://ipc", move |event| {
                 let payload = event.payload().unwrap();
                 if payload.contains("\"cmd\":\"inject\"") {
                     do_inject();
-                    w.emit("injected", true).unwrap();
+                    // safe emit using the cloned window
+                    let _ = w2.emit("injected", true);
                 } else if payload.contains("\"cmd\":\"run\"") {
                     if let Ok(arg) = serde_json::from_str::<Arg>(payload) {
                         do_run(&arg.s);
