@@ -8,7 +8,7 @@ document.getElementById('x').onclick = () => appWindow.close();
 
 document.getElementById('a').onclick = async (e) => {
     try {
-        await invoke('attach_cmd');
+        await invoke('inject');
         e.target.textContent = "Attached";
         e.target.style.color = "#22c55e";
     } catch {
@@ -20,7 +20,7 @@ document.getElementById('e').onclick = async () => {
     let v = s.value.trim();
     if (!v) return;
     try {
-        await invoke('execute_cmd', { s: v });
+        await invoke('run', { s: v });
     } catch {
         alert("Execution failed.");
     }
