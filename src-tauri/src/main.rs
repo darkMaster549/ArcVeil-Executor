@@ -14,14 +14,14 @@ fn l() -> &'static Library {
 }
 
 #[tauri::command]
-pub fn a() -> bool {
+pub fn attach_cmd() -> bool {
     let f: Symbol<extern "C" fn()> = unsafe { l().get(b"attach").unwrap() };
     f();
     true
 }
 
 #[tauri::command]
-pub fn e(s: &str) {
+pub fn execute_cmd(s: &str) {
     let c = CString::new(s).unwrap();
     let f: Symbol<extern "C" fn(*const c_char)> = unsafe { l().get(b"execute").unwrap() };
     f(c.as_ptr());
@@ -29,7 +29,7 @@ pub fn e(s: &str) {
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![a, e])
+        .invoke_handler(tauri::generate_handler![attach_cmd, execute_cmd])
         .setup(|app| {
             let w = app.get_window("main").unwrap();
             let wc = w.clone();
@@ -43,4 +43,4 @@ fn main() {
         })
         .run(tauri::generate_context!())
         .expect("err");
-}
+                  }
