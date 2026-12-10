@@ -1,31 +1,44 @@
-{
-  "build": {
-    "beforeDevCommand": "",
-    "beforeBuildCommand": "",
-    "devPath": "../dist",
-    "distDir": "../dist",
-    "withGlobalTauri": true
-  },
-  "package": {
-    "productName": "ArcVeil",
-    "version": "0.1.0"
-  },
-  "tauri": {
-    "allowlist": {
-      "all": false,
-      "window": { "all": true },
-      "globalShortcut": { "all": true }
-    },
-    "windows": [
-      {
-        "title": "ArcVeil",
-        "width": 750,
-        "height": 500,
-        "resizable": true,
-        "fullscreen": false,
-        "decorations": false,
-        "transparent": true
-      }
-    ]
-  }
-}
+name: Build ArcVeil
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Make Dist Folder
+        run: |
+          mkdir dist
+          cp index.html dist/
+          cp style.css dist/
+          cp main.js dist/
+        shell: bash
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Tauri App
+        run: npm run tauri build
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArcVeil-Windows
+          path: |
+            src-tauri/target/release/*.exe
+            src-tauri/wearedevs_exploit_api.dll
