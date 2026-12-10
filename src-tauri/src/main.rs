@@ -1,7 +1,8 @@
 use libloading::{Library, Symbol};
 use once_cell::sync::OnceCell;
 use std::ffi::{c_char, CString};
-use tauri::{Manager, GlobalShortcutManager};
+use tauri::{Manager, GlobalShortcutManager, State, Window};
+use serde::Deserialize;
 
 static D: OnceCell<Library> = OnceCell::new();
 
@@ -13,23 +14,24 @@ fn l() -> &'static Library {
     })
 }
 
-#[tauri::command]
-pub fn inject() -> bool {
+fn do_inject() {
     let f: Symbol<extern "C" fn()> = unsafe { l().get(b"attach").unwrap() };
     f();
-    true
 }
 
-#[tauri::command]
-pub fn run(s: &str) {
+fn do_run(s: &str) {
     let c = CString::new(s).unwrap();
     let f: Symbol<extern "C" fn(*const c_char)> = unsafe { l().get(b"execute").unwrap() };
     f(c.as_ptr());
 }
 
+#[derive(Deserialize)]
+struct Arg {
+    s: String,
+}
+
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![inject, run])
         .setup(|app| {
             let w = app.get_window("main").unwrap();
             let wc = w.clone();
@@ -41,6 +43,21 @@ fn main() {
                 .unwrap();
             Ok(())
         })
+        // bypass the broken macro by listening to the raw IPC events
+        .on_page_load(|window, _| {
+            let w = window.clone();
+            w.listen("tauri://ipc", move |event| {
+                let payload = event.payload().unwrap();
+                if payload.contains("\"cmd\":\"inject\"") {
+                    do_inject();
+                    w.emit("injected", true).unwrap();
+                } else if payload.contains("\"cmd\":\"run\"") {
+                    if let Ok(arg) = serde_json::from_str::<Arg>(payload) {
+                        do_run(&arg.s);
+                    }
+                }
+            });
+        })
         .run(tauri::generate_context!())
         .expect("err");
-    }
+}
